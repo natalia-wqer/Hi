@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Jona</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    background: linear-gradient(270deg, #f8f6f2, #ece8e1, #f8f6f2);
+    background-size: 600% 600%;
+    animation: bgMove 14s ease infinite;
+}
+
+@keyframes bgMove {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.card {
+    background: white;
+    padding: 50px;
+    border-radius: 22px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.1);
+    text-align: center;
+    max-width: 520px;
+    width: 90%;
+    animation: fadeIn 1s ease;
+}
+
+h1 {
+    font-family: 'Playfair Display', serif;
+}
+
+p {
+    color: #6b6b6b;
+    min-height: 70px;
+}
+
+/* Cartoon character */
+.character {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 15px;
+    position: relative;
+}
+
+.face {
+    width: 80px;
+    height: 80px;
+    background: #f1d0b5;
+    border-radius: 50%;
+    position: relative;
+}
+
+.eye {
+    width: 10px;
+    height: 10px;
+    background: #333;
+    border-radius: 50%;
+    position: absolute;
+    top: 28px;
+}
+
+.eye.left { left: 20px; }
+.eye.right { right: 20px; }
+
+.mouth {
+    width: 30px;
+    height: 10px;
+    border-radius: 20px;
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+}
+
+/* Expressions */
+.sad .mouth {
+    border-radius: 0 0 30px 30px;
+    height: 15px;
+}
+
+.happy .mouth {
+    border-radius: 30px 30px 0 0;
+    height: 15px;
+}
+
+.shocked .mouth {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+/* Blinking */
+@keyframes blink {
+    0%, 95%, 100% {height: 10px;}
+    97% {height: 2px;}
+}
+
+.eye {
+    animation: blink 4s infinite;
+}
+
+/* Floating hearts */
+.heart {
+    position: fixed;
+    font-size: 18px;
+    animation: float 6s linear infinite;
+}
+
+@keyframes float {
+    from {transform: translateY(100vh);}
+    to {transform: translateY(-10vh);}
+}
+
+/* Buttons */
+button {
+    margin-top: 25px;
+    padding: 12px 26px;
+    border-radius: 30px;
+    border: none;
+    background: #6b705c;
+    color: white;
+    cursor: pointer;
+}
+
+.no {
+    background: #ddd;
+    position: absolute;
+}
+
+.hidden { display: none; }
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(30px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<!-- Cartoon -->
+<div id="char" class="character sad">
+    <div class="face">
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div class="mouth"></div>
+    </div>
+</div>
+
+<h1 id="title">For Jona</h1>
+<p id="text">Tap to begin...</p>
+
+<button id="nextBtn" onclick="nextStep()">continue</button>
+
+<div id="choices" class="hidden">
+    <button onclick="forgive()">okay… fine</button>
+    <button class="no" id="noBtn" onmouseover="moveNo()">no</button>
+</div>
+
+<p id="final" class="hidden"></p>
+
+</div>
+</div>
+
+<script>
+let step = 0;
+
+const messages = [
+"Jona… okay this is a little embarrassing.",
+"I may have ignored your messages.",
+"And yeah… that was not great.",
+"I tried to justify it.",
+"Didn’t work.",
+"I messed up.",
+"But I do care about you.",
+"And I should’ve shown that.",
+"So this is me actually trying."
+];
+
+function setExpression(state){
+    const char = document.getElementById("char");
+    char.className = "character " + state;
+}
+
+function typeText(text, el, speed=28){
+    el.innerHTML="";
+    let i=0;
+    const interval=setInterval(()=>{
+        el.innerHTML+=text[i];
+        i++;
+        if(i>=text.length) clearInterval(interval);
+    },speed);
+}
+
+function nextStep(){
+    const textEl=document.getElementById("text");
+
+    if(step < messages.length){
+        typeText(messages[step], textEl);
+
+        if(step < 3) setExpression("sad");
+        else if(step < 6) setExpression("shocked");
+        else setExpression("sad");
+
+        step++;
+    } else {
+        document.getElementById("nextBtn").classList.add("hidden");
+        document.getElementById("title").innerText="Can I fix it, Jona?";
+        document.getElementById("choices").classList.remove("hidden");
+    }
+}
+
+function forgive(){
+    document.getElementById("choices").classList.add("hidden");
+    const final=document.getElementById("final");
+    final.classList.remove("hidden");
+
+    final.innerText="Okay… I’m really glad. I owe you something nice.";
+
+    setExpression("happy");
+    createHearts();
+}
+
+function moveNo(){
+    const btn=document.getElementById("noBtn");
+    const x=Math.random()*250-125;
+    const y=Math.random()*250-125;
+    btn.style.transform=`translate(${x}px,${y}px)`;
+}
+
+function createHearts(){
+    setInterval(()=>{
+        const heart=document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerText="♡";
+        heart.style.left=Math.random()*100+"vw";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),6000);
+    },300);
+}
+</script>
+
+</body>
+</html>
